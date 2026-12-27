@@ -13,6 +13,9 @@ import { ingestWebhook } from './routes/webhooks.js';
 
 export const app = express();
 
+// Required on Render so express-rate-limit reads the real client IP
+app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_ORIGIN }));
 
@@ -30,6 +33,11 @@ app.use('/api/auth', rateLimit({
   standardHeaders: 'draft-8',
   legacyHeaders: false,
 }));
+
+// Lightweight keep-alive route (wakes Render without querying Neon)
+app.get('/api/ping', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
 
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
